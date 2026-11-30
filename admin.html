@@ -99,12 +99,17 @@ small{color:var(--muted)}
 .status-dot{display:inline-block;width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green);margin-right:7px}
 .booking-status{display:inline-block;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:900;letter-spacing:.5px;border:1px solid rgba(34,232,121,.25);background:rgba(34,232,121,.1);color:var(--green)}
 .booking-code-field{font-family:monospace;letter-spacing:.3px}
+.queue-match{background:#07150c;border:1px solid #285238;border-radius:10px;padding:13px;margin:10px 0}
+.queue-match strong{color:#eafff0}
+.queue-match button{width:auto;min-width:110px}
+.slip-summary{padding:13px;border:1px solid rgba(34,232,121,.22);border-radius:10px;background:rgba(34,232,121,.045);margin:12px 0}
 @media(max-width:600px){
  header{padding:21px 16px}h1{font-size:23px}
  .header-subtitle{font-size:9px;letter-spacing:2px}
  main{padding:0 11px 35px;margin:18px auto}
  .panel{padding:17px;border-radius:13px}.item{padding:14px}
  .item button{width:100%;margin:6px 0}
+ .queue-match button{width:100%}
 }
 </style>
 </head>
@@ -144,25 +149,55 @@ small{color:var(--muted)}
  </div>
 </div>
 
-<!-- POST PREDICTIONS -->
-<div class="panel">
-<h2>Post New Prediction</h2>
-<p class="field-help">Choose the match, select a prediction category and market, then enter your selection and odds.</p>
+<!-- MULTI-MATCH SLIP BUILDER -->
+<div class="panel" id="slipBuilder">
+<h2>Publish Betting Slip</h2>
+<p class="field-help">Create one slip containing multiple matches. Every match keeps its own odds, kickoff time, SportAPI fixture and settlement result.</p>
 
 <div class="form-section">
-<h3>1. Match Information</h3>
-<label class="field-label" for="league">League / Competition</label>
-<input id="league" placeholder="e.g. Premier League">
-<label class="field-label" for="home">Home Team</label>
-<input id="home" placeholder="Home team name">
-<label class="field-label" for="away">Away Team</label>
-<input id="away" placeholder="Away team name">
-<label class="field-label" for="kickoff">Kickoff Date and Time</label>
-<input id="kickoff" type="datetime-local">
+<h3>1. Slip Information</h3>
+<label class="field-label" for="slipTitle">Slip Title</label>
+<input id="slipTitle" placeholder="e.g. 10 ODD 🔥">
+
+<label class="field-label" for="slipVisibility">Prediction Access</label>
+<select id="slipVisibility">
+<option value="free">FREE ODDS</option>
+<option value="vip">VIP ODDS</option>
+<option value="rollover">ROLLOVER ODDS</option>
+</select>
+
+<label class="field-label" for="slipTotalOdds">Total Slip Odds</label>
+<input id="slipTotalOdds" type="number" min="1.01" step="0.01" placeholder="e.g. 10.50">
 </div>
 
 <div class="form-section">
-<h3>2. Prediction Market</h3>
+<h3>2. Booking Codes</h3>
+<label class="field-label" for="slipSportybet">SportyBet Code</label>
+<input id="slipSportybet" class="booking-code-field" placeholder="SportyBet booking code">
+
+<label class="field-label" for="slipBet9ja">Bet9ja Code</label>
+<input id="slipBet9ja" class="booking-code-field" placeholder="Bet9ja booking code">
+
+<label class="field-label" for="slipMsport">M-Sport Code</label>
+<input id="slipMsport" class="booking-code-field" placeholder="M-Sport booking code">
+
+<p class="field-help">At least one platform code is required. Leave unavailable platforms blank.</p>
+</div>
+
+<div class="form-section">
+<h3>3. Add Matches to This Slip</h3>
+<label class="field-label" for="league">League / Competition</label>
+<input id="league" placeholder="e.g. Premier League">
+
+<label class="field-label" for="home">Home Team</label>
+<input id="home" placeholder="Home team name">
+
+<label class="field-label" for="away">Away Team</label>
+<input id="away" placeholder="Away team name">
+
+<label class="field-label" for="kickoff">Kickoff Date and Time</label>
+<input id="kickoff" type="datetime-local">
+
 <label class="field-label" for="marketCategory">Prediction Category</label>
 <select id="marketCategory">
 <option>Match Result</option><option>Double Chance</option><option>Goals</option>
@@ -173,68 +208,50 @@ small{color:var(--muted)}
 <option>Substitutions</option><option>Goalkeeper</option><option>Offsides</option>
 <option>Special Markets</option><option>1UP / 2UP</option><option>Custom Market</option>
 </select>
+
 <label class="field-label" for="marketType">Select Market</label>
 <select id="marketType"></select>
+
 <div id="customMarketWrap" class="hidden">
  <label class="field-label" for="customMarketName">Custom Market Name</label>
  <input id="customMarketName" placeholder="Enter your custom market">
 </div>
+
 <label class="field-label" for="marketSelection">Prediction Selection</label>
 <input id="marketSelection" placeholder="e.g. Over, Home, Yes, Player name">
+
 <label class="field-label" for="marketLine">Market Line / Handicap (Optional)</label>
 <input id="marketLine" placeholder="e.g. 2.5, +1.5, 8.5">
+
 <label class="field-label" for="marketTeam">Team (Optional)</label>
-<select id="marketTeam"><option value="">Not applicable</option><option value="home">Home Team</option><option value="away">Away Team</option></select>
+<select id="marketTeam">
+<option value="">Not applicable</option>
+<option value="home">Home Team</option>
+<option value="away">Away Team</option>
+</select>
+
 <label class="field-label" for="playerName">Player Name (Optional)</label>
 <input id="playerName" placeholder="Enter player name where applicable">
+
+<label class="field-label" for="odds">Match Odds</label>
+<input id="odds" type="number" min="1.01" step="0.01" placeholder="e.g. 1.85">
+
 <div class="market-preview" id="predictionPreview">Your prediction preview will appear here.</div>
-<p class="field-help" id="oneUpTwoUpHelp">For 1UP/2UP markets, the selected team must lead by the required number of goals at any point during the match. The SportAPI automation checks goal events before settling these markets.</p>
+<p class="field-help" id="oneUpTwoUpHelp">For 1UP/2UP markets, the selected team must lead by the required number of goals at any point during the match. SportAPI checks goal events before settling these markets.</p>
+
+<button type="button" onclick="addMatchToSlip()">ADD MATCH TO SLIP</button>
+<div id="postMessage" class="notice">Complete the match details and add the match to your slip.</div>
 </div>
 
 <div class="form-section">
-<h3>3. Publishing Details</h3>
-<label class="field-label" for="odds">Odds</label>
-<input id="odds" type="text" inputmode="decimal" placeholder="e.g. 1.85">
-<label class="field-label" for="visibility">Prediction Access</label>
-<select id="visibility"><option value="free">FREE ODDS</option><option value="vip">VIP ODDS</option><option value="rollover">ROLLOVER ODDS</option></select>
-<p class="field-help">New predictions are published with PENDING status. The backend automatically searches for matching SportAPI fixtures and links a prediction when there is one safe match. It also checks linked fixtures and automatically settles supported WON, LOST and VOID results. Ambiguous fixture matches remain unlinked for manual selection.</p>
-</div>
-<button id="publishButton" onclick="savePrediction()">PUBLISH PREDICTION</button>
-<div id="postMessage" class="notice">Complete the fields to publish a prediction.</div>
+<h3>4. Matches in This Slip</h3>
+<div id="slipQueueList" class="empty-state">No matches added yet.</div>
+<p id="slipQueueCount" class="field-help">0 matches added.</p>
+<button type="button" class="secondary" onclick="clearSlipQueue()">CLEAR MATCH LIST</button>
 </div>
 
-<!-- NEVER MISS BOOKING CODE MANAGEMENT -->
-<div class="panel" id="neverMissAdmin">
-<h2>NEVER MISS — Booking Code Management</h2>
-<p class="field-help">Create one booking group for the same games across SportyBet, Bet9ja and M-Sport. Enter one shared total odds value and the separate booking code for each platform. Members will choose which platform's code to copy.</p>
-
-<div class="notice">
- <strong>Important:</strong> Each group has one shared outcome. Updating its status here updates the result shown for all three platform codes. This feature is separate from predictions and SportAPI automatic settlement.
-</div>
-
-<div class="form-section">
-<h3>Create New Booking Group</h3>
-<label class="field-label" for="bookingTotalOdds">Shared Total Odds</label>
-<input id="bookingTotalOdds" type="number" min="1.01" step="0.01" inputmode="decimal" placeholder="e.g. 12.50">
-
-<label class="field-label" for="bookingSportybet">SportyBet Booking Code</label>
-<input id="bookingSportybet" class="booking-code-field" type="text" placeholder="Enter SportyBet code (optional)">
-
-<label class="field-label" for="bookingBet9ja">Bet9ja Booking Code</label>
-<input id="bookingBet9ja" class="booking-code-field" type="text" placeholder="Enter Bet9ja code (optional)">
-
-<label class="field-label" for="bookingMsport">M-Sport Booking Code</label>
-<input id="bookingMsport" class="booking-code-field" type="text" placeholder="Enter M-Sport code (optional)">
-
-<p class="field-help">At least one platform code is required. Leave any unavailable platform code blank.</p>
-<button id="createBookingButton" onclick="createBookingGroup()">PUBLISH BOOKING GROUP</button>
-<div id="bookingAdminMessage" class="notice">Enter the shared odds and at least one booking code.</div>
-</div>
-
-<div class="form-section">
-<h3>Published Booking Groups</h3>
-<div id="bookingGroupsList">Booking groups will appear here.</div>
-</div>
+<button type="button" id="publishSlipButton" onclick="publishSlip()">PUBLISH COMPLETE SLIP</button>
+<div id="slipPublishMessage" class="notice">Add your matches and booking codes before publishing.</div>
 </div>
 
 <!-- ANNOUNCEMENTS -->
@@ -253,6 +270,7 @@ small{color:var(--muted)}
 <h2>Manage Predictions and Results</h2>
 <div id="predictionsList">Loading predictions...</div>
 </div>
+
 <!-- MANAGE MEMBERSHIPS -->
 <div class="panel">
 <h2>Manage Memberships</h2>
@@ -283,6 +301,7 @@ const BACKEND_URL="https://onlybosstips-api.onrender.com";
 let db=null;
 let currentUser=null;
 let refreshing=false;
+let slipQueue=[];
 
 /* MARKET CATALOGUE */
 const marketOptions={
@@ -527,12 +546,12 @@ document.getElementById("marketType").addEventListener("change",()=>{
  document.getElementById(id).addEventListener("change",updatePredictionPreview);
 });
 updateMarketOptions();
-
-/* MEMBERSHIP HELPERS */
+ /* MEMBERSHIP HELPERS */
 function parseMemberships(value){
  const parts=String(value||"free").toLowerCase().split(",").map(x=>x.trim());
  return{vip:parts.includes("vip"),rollover:parts.includes("rollover")};
 }
+
 function membershipText(value){
  const m=parseMemberships(value);
  if(m.vip&&m.rollover)return"VIP + ROLLOVER";
@@ -546,7 +565,10 @@ async function adminLogin(){
  if(!initializeSupabase())return;
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- if(!email||!password){message("loginMessage","Please enter your email and password.");return;}
+ if(!email||!password){
+  message("loginMessage","Please enter your email and password.");
+  return;
+ }
  message("loginMessage","Logging in...");
  try{
   const{data,error}=await db.auth.signInWithPassword({email,password});
@@ -556,19 +578,23 @@ async function adminLogin(){
    .select("user_id").eq("user_id",currentUser.id).maybeSingle();
   if(adminError)throw adminError;
   if(!admin){
-   await db.auth.signOut();currentUser=null;
+   await db.auth.signOut();
+   currentUser=null;
    message("loginMessage","Access denied. This account is not an authorised administrator.");
    return;
   }
   document.getElementById("loginPanel").classList.add("hidden");
   document.getElementById("dashboard").classList.remove("hidden");
   await loadAll();
- }catch(error){message("loginMessage","Login error: "+error.message);}
+ }catch(error){
+  message("loginMessage","Login error: "+error.message);
+ }
 }
 
 async function logout(){
  if(db)await db.auth.signOut();
  currentUser=null;
+ slipQueue=[];
  document.getElementById("dashboard").classList.add("hidden");
  document.getElementById("loginPanel").classList.remove("hidden");
  document.getElementById("password").value="";
@@ -581,16 +607,21 @@ async function loadAll(){
  try{
   const removed=await cleanupExpiredPredictions();
   if(removed>0)console.log(removed+" old prediction(s) automatically removed.");
- }catch(error){console.error("Automatic prediction cleanup failed:",error);}
+ }catch(error){
+  console.error("Automatic prediction cleanup failed:",error);
+ }
  await Promise.all([
-  loadPredictions(),loadMembers(),loadAnnouncements(),loadBookingGroups()
+  loadPredictions(),
+  loadMembers(),
+  loadAnnouncements()
  ]);
 }
 
 /* SWIPE-DOWN REFRESH */
 let touchStartY=0;
 window.addEventListener("touchstart",event=>{
- if(window.scrollY<=0&&event.touches.length===1)touchStartY=event.touches[0].clientY;
+ if(window.scrollY<=0&&event.touches.length===1)
+  touchStartY=event.touches[0].clientY;
  else touchStartY=0;
 },{passive:true});
 
@@ -601,415 +632,648 @@ window.addEventListener("touchend",async event=>{
  if(window.scrollY<=0&&distance>100){
   refreshing=true;
   const indicator=document.getElementById("refreshIndicator");
-  indicator.style.display="block";indicator.textContent="Refreshing dashboard...";
-  try{await loadAll();indicator.textContent="Dashboard updated";}
-  catch(error){indicator.textContent="Refresh failed";console.error(error);}
-  setTimeout(()=>{indicator.style.display="none";refreshing=false;},900);
+  indicator.style.display="block";
+  indicator.textContent="Refreshing dashboard...";
+  try{
+   await loadAll();
+   indicator.textContent="Dashboard updated";
+  }catch(error){
+   indicator.textContent="Refresh failed";
+   console.error(error);
+  }
+  setTimeout(()=>{
+   indicator.style.display="none";
+   refreshing=false;
+  },900);
  }
 },{passive:true});
 
-/* NEVER MISS — BOOKING CODE MANAGEMENT */
-function bookingCodeValue(value){
- return typeof value==="string"?value.trim():"";
+/* BUILD A MATCH RECORD */
+function buildMatchRecord(){
+ const category=document.getElementById("marketCategory").value;
+ const selectedMarket=document.getElementById("marketType").value;
+ const customName=document.getElementById("customMarketName").value.trim();
+ const marketType=category==="Custom Market"?customName:selectedMarket;
+ const isSpecial=category==="1UP / 2UP";
+ if(isSpecial)applyOneUpTwoUpSelection();
+
+ const selectionInput=document.getElementById("marketSelection");
+ const teamInput=document.getElementById("marketTeam");
+ const selection=selectionInput.value.trim();
+ const line=document.getElementById("marketLine").value.trim();
+ const team=teamInput.value;
+ const player=document.getElementById("playerName").value.trim();
+ const parts=[marketType];
+
+ if(selection)parts.push(selection);
+ if(line)parts.push(line);
+ if(team)parts.push(team==="home"?"Home Team":"Away Team");
+ if(player)parts.push(player);
+
+ const data={
+  league:document.getElementById("league").value.trim(),
+  home_team:document.getElementById("home").value.trim(),
+  away_team:document.getElementById("away").value.trim(),
+  prediction:parts.join(" - "),
+  odds:document.getElementById("odds").value.trim(),
+  kickoff:document.getElementById("kickoff").value,
+  status:"pending",
+  result:"",
+  market_category:category,
+  market_type:marketType,
+  market_selection:selection||null,
+  market_line:line||null,
+  market_team:team||null,
+  player_name:player||null,
+  created_at:new Date().toISOString()
+ };
+
+ if(!data.league||!data.home_team||!data.away_team||
+    !data.odds||!data.kickoff||!marketType||
+    (!isSpecial&&!selection)){
+  throw new Error("Complete the league, teams, kickoff, market, selection and match odds.");
+ }
+
+ if(isSpecial&&(!selection||!team)){
+  throw new Error("Select a valid 1UP/2UP market.");
+ }
+
+ const oddsNumber=Number(data.odds);
+ if(!Number.isFinite(oddsNumber)||oddsNumber<=1){
+  throw new Error("Enter valid match odds greater than 1.00.");
+ }
+
+ return data;
 }
 
-async function createBookingGroup(){
- if(!db||!currentUser)return;
- const oddsText=document.getElementById("bookingTotalOdds").value.trim();
- const totalOdds=Number(oddsText);
- const sportybet=bookingCodeValue(document.getElementById("bookingSportybet").value);
- const bet9ja=bookingCodeValue(document.getElementById("bookingBet9ja").value);
- const msport=bookingCodeValue(document.getElementById("bookingMsport").value);
+/* RESET MATCH FORM */
+function resetMatchForm(){
+ [
+  "league","home","away","kickoff","odds",
+  "marketSelection","marketLine","playerName","customMarketName"
+ ].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.value="";
+ });
 
- if(!oddsText||!Number.isFinite(totalOdds)||totalOdds<=1){
-  message("bookingAdminMessage","Enter valid shared total odds greater than 1.00.");
+ document.getElementById("marketTeam").value="";
+ document.getElementById("marketCategory").value="Match Result";
+ updateMarketOptions();
+}
+
+/* ADD MATCH TO TEMPORARY SLIP */
+function addMatchToSlip(){
+ try{
+  const match=buildMatchRecord();
+  slipQueue.push(match);
+  renderSlipQueue();
+  resetMatchForm();
+  message("postMessage","Match added to your slip. You can now add another match.");
+ }catch(error){
+  message("postMessage",error.message);
+ }
+}
+
+/* DISPLAY QUEUED MATCHES */
+function renderSlipQueue(){
+ const box=document.getElementById("slipQueueList");
+ const count=document.getElementById("slipQueueCount");
+ if(!box||!count)return;
+
+ count.textContent=slipQueue.length+" match"+(slipQueue.length===1?"":"es")+" added.";
+
+ if(!slipQueue.length){
+  box.className="empty-state";
+  box.textContent="No matches added yet.";
+  return;
+ }
+
+ box.className="";
+ box.replaceChildren();
+
+ slipQueue.forEach((match,index)=>{
+  const item=document.createElement("div");
+  item.className="queue-match";
+
+  const heading=document.createElement("strong");
+  heading.textContent=(index+1)+". "+match.home_team+" vs "+match.away_team;
+  item.appendChild(heading);
+
+  const details=document.createElement("p");
+  details.textContent=match.league+" | "+match.prediction;
+  item.appendChild(details);
+
+  const odds=document.createElement("p");
+  odds.textContent="Match odds: "+Number(match.odds).toFixed(2);
+  item.appendChild(odds);
+
+  const kickoff=document.createElement("p");
+  kickoff.textContent="Kickoff: "+match.kickoff;
+  item.appendChild(kickoff);
+
+  const remove=document.createElement("button");
+  remove.type="button";
+  remove.className="danger";
+  remove.textContent="REMOVE MATCH";
+  remove.onclick=()=>{
+   slipQueue.splice(index,1);
+   renderSlipQueue();
+  };
+  item.appendChild(remove);
+
+  box.appendChild(item);
+ });
+}
+
+/* CLEAR TEMPORARY MATCH LIST */
+function clearSlipQueue(){
+ if(!slipQueue.length)return;
+ if(!confirm("Remove all matches currently waiting in this slip?"))return;
+ slipQueue=[];
+ renderSlipQueue();
+ message("slipPublishMessage","Match list cleared. Your published slips are not affected.");
+}
+
+/* SLIP BOOKING CODE HELPER */
+function slipCodeValue(id){
+ return document.getElementById(id).value.trim();
+}
+
+/* PUBLISH COMPLETE SLIP */
+async function publishSlip(){
+ if(!db||!currentUser)return;
+
+ const title=document.getElementById("slipTitle").value.trim();
+ const visibility=document.getElementById("slipVisibility").value;
+ const totalOddsText=document.getElementById("slipTotalOdds").value.trim();
+ const totalOdds=Number(totalOddsText);
+
+ const sportybet=slipCodeValue("slipSportybet");
+ const bet9ja=slipCodeValue("slipBet9ja");
+ const msport=slipCodeValue("slipMsport");
+
+ if(!title){
+  message("slipPublishMessage","Enter a title for this slip.");
+  return;
+ }
+ if(!["free","vip","rollover"].includes(visibility)){
+  message("slipPublishMessage","Select a valid prediction access category.");
+  return;
+ }
+ if(!totalOddsText||!Number.isFinite(totalOdds)||totalOdds<=1){
+  message("slipPublishMessage","Enter valid total slip odds greater than 1.00.");
   return;
  }
  if(!sportybet&&!bet9ja&&!msport){
-  message("bookingAdminMessage","Enter at least one booking code before publishing.");
+  message("slipPublishMessage","Enter at least one booking code.");
+  return;
+ }
+ if(!slipQueue.length){
+  message("slipPublishMessage","Add at least one match before publishing.");
   return;
  }
 
- const button=document.getElementById("createBookingButton");
- button.disabled=true;button.textContent="PUBLISHING...";
+ const button=document.getElementById("publishSlipButton");
+ button.disabled=true;
+ button.textContent="PUBLISHING SLIP...";
+
+ let parentId=null;
+ const insertedPredictionIds=[];
+
  try{
-  const{error}=await db.from("booking_code_groups").insert({
+  message("slipPublishMessage","Creating your slip...");
+
+  /* CREATE PARENT SLIP */
+  const parent={
+   title:title,
+   visibility:visibility,
    total_odds:totalOdds,
    sportybet_code:sportybet||null,
    bet9ja_code:bet9ja||null,
    msport_code:msport||null,
-   status:"pending"
-  });
-  if(error)throw error;
+   created_at:new Date().toISOString()
+  };
 
-  document.getElementById("bookingTotalOdds").value="";
-  document.getElementById("bookingSportybet").value="";
-  document.getElementById("bookingBet9ja").value="";
-  document.getElementById("bookingMsport").value="";
-  message("bookingAdminMessage","Booking group published successfully. Members can now see the available platform codes.");
-  await loadBookingGroups();
+  const{data:slip,error:slipError}=await db
+   .from("prediction_slips")
+   .insert(parent)
+   .select("*")
+   .single();
+
+  if(slipError)throw slipError;
+  parentId=slip.id;
+
+  /* CREATE EACH MATCH UNDER THE SAME SLIP */
+  for(let index=0;index<slipQueue.length;index++){
+   const match={...slipQueue[index],slip_id:parentId,visibility:visibility};
+
+   message(
+    "slipPublishMessage",
+    "Saving match "+(index+1)+" of "+slipQueue.length+"..."
+   );
+
+   const{data:saved,error:matchError}=await db
+    .from("predictions")
+    .insert(match)
+    .select("*")
+    .single();
+
+   if(matchError)throw matchError;
+   insertedPredictionIds.push(saved.id);
+  }
+
+  /* ALL DATABASE INSERTS SUCCEEDED */
+  const publishedMatches=slipQueue.map((match,index)=>({
+   ...match,
+   id:insertedPredictionIds[index]
+  }));
+
+  slipQueue=[];
+  renderSlipQueue();
+
+  document.getElementById("slipTitle").value="";
+  document.getElementById("slipTotalOdds").value="";
+  document.getElementById("slipSportybet").value="";
+  document.getElementById("slipBet9ja").value="";
+  document.getElementById("slipMsport").value="";
+  resetMatchForm();
+
+  message(
+   "slipPublishMessage",
+   "Slip published successfully with "+publishedMatches.length+
+   " matches. Now checking SportAPI for each match..."
+  );
+
+  await loadPredictions();
+
+  /* LINK EVERY MATCH INDEPENDENTLY */
+  let linked=0;
+  let notLinked=0;
+
+  for(let index=0;index<publishedMatches.length;index++){
+   message(
+    "slipPublishMessage",
+    "Slip published. Checking SportAPI match "+(index+1)+
+    " of "+publishedMatches.length+"..."
+   );
+
+   const result=await searchAndLinkPrediction(publishedMatches[index],false);
+   if(result.linked)linked++;
+   else notLinked++;
+  }
+
+  await loadPredictions();
+
+  message(
+   "slipPublishMessage",
+   "SLIP PUBLISHED SUCCESSFULLY\n"+
+   "Title: "+title+
+   "\nAccess: "+visibility.toUpperCase()+
+   "\nTotal odds: "+totalOdds.toFixed(2)+
+   "\nMatches: "+publishedMatches.length+
+   "\nSportAPI linked: "+linked+
+   "\nNot linked yet: "+notLinked+
+   "\n\nUnlinked matches remain published and can be linked manually from Manage Predictions."
+  );
+
  }catch(error){
-  message("bookingAdminMessage","Could not publish booking group: "+error.message);
+  console.error("Slip publishing error:",error);
+
+  /* ROLLBACK ONLY THE RECORDS CREATED BY THIS ATTEMPT */
+  let rollbackMessages=[];
+
+  if(insertedPredictionIds.length){
+   const{error:rollbackChildrenError}=await db
+    .from("predictions")
+    .delete()
+    .in("id",insertedPredictionIds);
+
+   if(rollbackChildrenError){
+    rollbackMessages.push("Some newly created match rows could not be rolled back: "+rollbackChildrenError.message);
+   }
+  }
+
+  if(parentId){
+   const{error:rollbackParentError}=await db
+    .from("prediction_slips")
+    .delete()
+    .eq("id",parentId);
+
+   if(rollbackParentError){
+    rollbackMessages.push("The new slip record could not be removed: "+rollbackParentError.message);
+   }
+  }
+
+  const extra=rollbackMessages.length?
+   "\n"+rollbackMessages.join("\n"):
+   "\nThe incomplete new slip was rolled back. Your older predictions were not changed.";
+
+  message("slipPublishMessage","Could not complete the slip: "+error.message+extra);
+  await loadPredictions();
+
  }finally{
-  button.disabled=false;button.textContent="PUBLISH BOOKING GROUP";
+  button.disabled=false;
+  button.textContent="PUBLISH COMPLETE SLIP";
  }
-}
-
-async function loadBookingGroups(){
- const box=document.getElementById("bookingGroupsList");
- if(!box)return;
- const{data,error}=await db.from("booking_code_groups")
-  .select("*").order("created_at",{ascending:false});
- if(error){
-  box.textContent="Could not load booking groups: "+error.message;
-  return;
- }
- if(!data||!data.length){
-  box.textContent="No booking groups have been published yet.";
-  return;
- }
- box.replaceChildren();
-
- data.forEach(group=>{
-  const item=document.createElement("div");
-  item.className="item";
-
-  const heading=document.createElement("strong");
-  heading.textContent="NEVER MISS BOOKING GROUP";
-  item.appendChild(heading);
-
-  const odds=document.createElement("p");
-  odds.textContent="Shared Total Odds: "+Number(group.total_odds).toFixed(2);
-  item.appendChild(odds);
-
-  const statusLabel=document.createElement("p");
-  statusLabel.textContent="Shared Outcome: "+String(group.status||"pending").toUpperCase();
-  statusLabel.className="booking-status";
-  item.appendChild(statusLabel);
-
-  [
-   ["SportyBet",group.sportybet_code],
-   ["Bet9ja",group.bet9ja_code],
-   ["M-Sport",group.msport_code]
-  ].forEach(([platform,code])=>{
-   const row=document.createElement("p");
-   row.textContent=platform+": "+(code||"No code added");
-   item.appendChild(row);
-  });
-
-  const created=document.createElement("small");
-  const createdDate=group.created_at?new Date(group.created_at):null;
-  created.textContent=createdDate&&!Number.isNaN(createdDate.getTime())?
-   "Published: "+createdDate.toLocaleString("en-GB",{timeZone:"Africa/Lagos"})+" WAT":
-   "Publication date unavailable";
-  item.appendChild(created);
-
-  const editHeading=document.createElement("h3");
-  editHeading.textContent="Update Booking Group";
-  item.appendChild(editHeading);
-
-  const oddsInput=document.createElement("input");
-  oddsInput.type="number";oddsInput.min="1.01";oddsInput.step="0.01";
-  oddsInput.value=group.total_odds;oddsInput.placeholder="Shared total odds";
-  item.appendChild(oddsInput);
-
-  const codeInputs={};
-  [
-   ["SportyBet","sportybet_code"],
-   ["Bet9ja","bet9ja_code"],
-   ["M-Sport","msport_code"]
-  ].forEach(([label,key])=>{
-   const input=document.createElement("input");
-   input.type="text";input.className="booking-code-field";
-   input.placeholder=label+" code (optional)";
-   input.value=group[key]||"";
-   item.appendChild(input);
-   codeInputs[key]=input;
-  });
-
-  const statusSelect=document.createElement("select");
-  ["pending","won","lost","void"].forEach(value=>{
-   const option=document.createElement("option");
-   option.value=value;option.textContent=value.toUpperCase();
-   if(String(group.status||"pending").toLowerCase()===value)option.selected=true;
-   statusSelect.appendChild(option);
-  });
-  item.appendChild(statusSelect);
-
-  const saveButton=document.createElement("button");
-  saveButton.textContent="SAVE BOOKING GROUP";
-  saveButton.onclick=async()=>{
-   const newOdds=Number(oddsInput.value);
-   const newSportybet=bookingCodeValue(codeInputs.sportybet_code.value);
-   const newBet9ja=bookingCodeValue(codeInputs.bet9ja_code.value);
-   const newMsport=bookingCodeValue(codeInputs.msport_code.value);
-
-   if(!Number.isFinite(newOdds)||newOdds<=1){
-    alert("Enter valid shared total odds greater than 1.00.");return;
-   }
-   if(!newSportybet&&!newBet9ja&&!newMsport){
-    alert("At least one platform booking code must remain available.");return;
-   }
-
-   saveButton.disabled=true;saveButton.textContent="SAVING...";
-   try{
-    const{error:updateError}=await db.from("booking_code_groups")
-     .update({
-      total_odds:newOdds,
-      sportybet_code:newSportybet||null,
-      bet9ja_code:newBet9ja||null,
-      msport_code:newMsport||null,
-      status:statusSelect.value
-     }).eq("id",group.id);
-    if(updateError)throw updateError;
-    alert("Booking group updated successfully.");
-    await loadBookingGroups();
-   }catch(error){
-    alert("Could not update booking group: "+error.message);
-    saveButton.disabled=false;saveButton.textContent="SAVE BOOKING GROUP";
-   }
-  };
-  item.appendChild(saveButton);
-
-  const deleteButton=document.createElement("button");
-  deleteButton.className="danger";
-  deleteButton.textContent="DELETE BOOKING GROUP";
-  deleteButton.onclick=async()=>{
-   if(!confirm("Delete this entire booking group? All three platform codes in this group will be removed."))return;
-   deleteButton.disabled=true;deleteButton.textContent="DELETING...";
-   try{
-    const{error:deleteError}=await db.from("booking_code_groups")
-     .delete().eq("id",group.id);
-    if(deleteError)throw deleteError;
-    alert("Booking group deleted.");
-    await loadBookingGroups();
-   }catch(error){
-    alert("Could not delete booking group: "+error.message);
-    deleteButton.disabled=false;deleteButton.textContent="DELETE BOOKING GROUP";
-   }
-  };
-  item.appendChild(deleteButton);
-  box.appendChild(item);
- });
 }
 
 /* SPORTAPI FIXTURE SEARCH AND LINKING */
 function getFixtureId(f){
  return f?.fixture_id??f?.id??f?.fixture?.id??null;
 }
+
 function getFixtureLabel(f){
  const home=f.home_team||f.homeTeam?.name||f.home?.name||"Home team";
  const away=f.away_team||f.awayTeam?.name||f.away?.name||"Away team";
  const date=f.date||f.kickoff||f.kickoff_utc||"Date unavailable";
  return home+" vs "+away+" — "+date;
 }
+
 async function getAdminAccessToken(){
  const{data,error}=await db.auth.getSession();
  if(error)throw error;
  const token=data?.session?.access_token;
- if(!token)throw new Error("Your admin session has expired. Please log out and log in again.");
+ if(!token){
+  throw new Error("Your admin session has expired. Please log out and log in again.");
+ }
  return token;
 }
+
 async function findFixturesForPrediction(prediction){
  const kickoff=String(prediction.kickoff||"");
  const date=kickoff.slice(0,10);
  if(!date)throw new Error("This prediction has no valid kickoff date.");
- const params=new URLSearchParams({home:prediction.home_team,away:prediction.away_team,date});
+
+ const params=new URLSearchParams({
+  home:prediction.home_team,
+  away:prediction.away_team,
+  date:date
+ });
+
  const response=await fetch(BACKEND_URL+"/fixtures/search?"+params.toString());
  let result;
- try{result=await response.json();}
- catch{throw new Error("Fixture search returned an unreadable response.");}
- if(!response.ok||result.success===false)throw new Error(result.message||"Fixture search failed.");
+
+ try{
+  result=await response.json();
+ }catch{
+  throw new Error("Fixture search returned an unreadable response.");
+ }
+
+ if(!response.ok||result.success===false){
+  throw new Error(result.message||"Fixture search failed.");
+ }
+
  return Array.isArray(result.fixtures)?result.fixtures:
   Array.isArray(result.data?.fixtures)?result.data.fixtures:[];
 }
+
 async function linkFixture(predictionId,fixtureId){
  const token=await getAdminAccessToken();
+
  const response=await fetch(BACKEND_URL+"/predictions/link-fixture",{
   method:"POST",
-  headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-  body:JSON.stringify({prediction_id:predictionId,fixture_id:fixtureId})
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+token
+  },
+  body:JSON.stringify({
+   prediction_id:predictionId,
+   fixture_id:fixtureId
+  })
  });
+
  let result;
- try{result=await response.json();}
- catch{throw new Error("The backend returned an unreadable response while linking the match.");}
- if(!response.ok||result.success===false)throw new Error(result.message||"Could not link this fixture.");
+ try{
+  result=await response.json();
+ }catch{
+  throw new Error("The backend returned an unreadable response while linking the match.");
+ }
+
+ if(!response.ok||result.success===false){
+  throw new Error(result.message||"Could not link this fixture.");
+ }
+
  return result;
 }
+
 async function searchAndLinkPrediction(prediction,showMessages=true){
  try{
-  if(showMessages)message("postMessage","Prediction saved. Searching SportAPI for the correct fixture...");
+  if(showMessages){
+   message("postMessage","Prediction saved. Searching SportAPI for the correct fixture...");
+  }
+
   const fixtures=await findFixturesForPrediction(prediction);
+
   if(!fixtures.length){
-   if(showMessages)message("postMessage","Prediction published, but no matching SportAPI fixture was found. It remains unlinked. The backend will also retry automatic matching. You can use FIND / LINK FIXTURE if needed.");
+   if(showMessages){
+    message(
+     "postMessage",
+     "Prediction published, but no matching SportAPI fixture was found. It remains unlinked. You can use FIND / LINK FIXTURE later."
+    );
+   }
    return{linked:false,count:0};
   }
+
   if(fixtures.length===1){
    const fixtureId=getFixtureId(fixtures[0]);
-   if(fixtureId===null||fixtureId===undefined)
-    throw new Error("A matching fixture was found, but its fixture ID was missing. The prediction remains unlinked.");
+
+   if(fixtureId===null||fixtureId===undefined){
+    throw new Error("A matching fixture was found, but its fixture ID was missing.");
+   }
+
    await linkFixture(prediction.id,fixtureId);
-   if(showMessages)message("postMessage","Prediction published and successfully linked to SportAPI: "+getFixtureLabel(fixtures[0]));
+
+   if(showMessages){
+    message("postMessage","Prediction published and successfully linked to SportAPI: "+getFixtureLabel(fixtures[0]));
+   }
+
    await loadPredictions();
    return{linked:true,count:1};
   }
-  if(showMessages)message("postMessage","Prediction published. SportAPI found "+fixtures.length+" possible matches. The backend will retry automatic matching if it can identify one safely. You can also open Manage Predictions and tap FIND / LINK FIXTURE to choose the correct one.");
+
+  if(showMessages){
+   message(
+    "postMessage",
+    "Prediction published. SportAPI found "+fixtures.length+
+    " possible matches. Open Manage Predictions and use FIND / LINK FIXTURE to choose the correct one."
+   );
+  }
+
   await loadPredictions();
   return{linked:false,count:fixtures.length};
+
  }catch(error){
-  if(showMessages)message("postMessage","Prediction was published, but automatic fixture linking did not complete: "+error.message+". The backend will retry automatic matching. You can also use FIND / LINK FIXTURE later.");
+  if(showMessages){
+   message(
+    "postMessage",
+    "Prediction was published, but automatic fixture linking did not complete: "+
+    error.message+". You can use FIND / LINK FIXTURE later."
+   );
+  }
   return{linked:false,error:error.message};
  }
 }
 
-/* PUBLISH PREDICTION */
-async function savePrediction(){
- if(!db||!currentUser)return;
- const category=document.getElementById("marketCategory").value;
- const selectedMarket=document.getElementById("marketType").value;
- const customName=document.getElementById("customMarketName").value.trim();
- const marketType=category==="Custom Market"?customName:selectedMarket;
- const isSpecial=category==="1UP / 2UP";
- const selectionInput=document.getElementById("marketSelection");
- const teamInput=document.getElementById("marketTeam");
- if(isSpecial)applyOneUpTwoUpSelection();
- const selection=selectionInput.value.trim();
- const line=document.getElementById("marketLine").value.trim();
- const team=teamInput.value;
- const player=document.getElementById("playerName").value.trim();
- const parts=[marketType];
- if(selection)parts.push(selection);
- if(line)parts.push(line);
- if(team)parts.push(team==="home"?"Home Team":"Away Team");
- if(player)parts.push(player);
- const predictionText=parts.join(" - ");
-
- const data={
-  league:document.getElementById("league").value.trim(),
-  home_team:document.getElementById("home").value.trim(),
-  away_team:document.getElementById("away").value.trim(),
-  prediction:predictionText,
-  odds:document.getElementById("odds").value.trim(),
-  kickoff:document.getElementById("kickoff").value,
-  visibility:document.getElementById("visibility").value,
-  status:"pending",market_category:category,market_type:marketType,
-  market_selection:selection||null,market_line:line||null,
-  market_team:team||null,player_name:player||null,
-  created_at:new Date().toISOString()
- };
-
- const selectionRequired=!isSpecial;
- if(!data.league||!data.home_team||!data.away_team||!data.odds||
-    !data.kickoff||!marketType||(selectionRequired&&!selection)){
-  message("postMessage","Please complete the match details, market, selection, odds and kickoff time.");
-  return;
- }
- if(isSpecial&&(!selection||!team)){
-  message("postMessage","Please select a valid 1UP/2UP market so the correct team can be assigned.");
-  return;
- }
- const oddsNumber=Number(data.odds);
- if(!Number.isFinite(oddsNumber)||oddsNumber<=1){
-  message("postMessage","Please enter valid decimal odds greater than 1.00.");return;
- }
-
- const button=document.getElementById("publishButton");
- button.disabled=true;button.textContent="PUBLISHING...";
- try{
-  const{data:saved,error}=await db.from("predictions").insert(data).select("*").single();
-  if(error)throw error;
-  ["league","home","away","odds","kickoff","marketSelection","marketLine","playerName","customMarketName"]
-   .forEach(id=>{document.getElementById(id).value="";});
-  document.getElementById("marketTeam").value="";
-  document.getElementById("marketCategory").value="Match Result";
-  updateMarketOptions();
-  await loadPredictions();
-  message("postMessage","Prediction published. Now checking SportAPI...");
-  await searchAndLinkPrediction(saved,true);
- }catch(error){
-  message("postMessage","Could not publish: "+error.message);
- }finally{
-  button.disabled=false;button.textContent="PUBLISH PREDICTION";
- }
-}
-
-/* LOAD PREDICTIONS */
+/* LOAD PREDICTIONS AND SLIP TITLES */
 async function loadPredictions(){
  const box=document.getElementById("predictionsList");
- const{data,error}=await db.from("predictions").select("*").order("created_at",{ascending:false});
- if(error){box.textContent="Could not load predictions: "+error.message;return;}
- if(!data||!data.length){box.textContent="No predictions have been posted yet.";return;}
+ if(!box)return;
+
+ const{data,error}=await db.from("predictions")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  box.textContent="Could not load predictions: "+error.message;
+  return;
+ }
+
+ if(!data||!data.length){
+  box.textContent="No predictions have been posted yet.";
+  return;
+ }
+
+ let slipTitles={};
+
+ try{
+  const{data:slips,error:slipError}=await db
+   .from("prediction_slips")
+   .select("id,title");
+
+  if(!slipError){
+   (slips||[]).forEach(slip=>{
+    slipTitles[slip.id]=slip.title;
+   });
+  }
+ }catch(error){
+  console.warn("Could not load slip titles:",error);
+ }
+
  box.replaceChildren();
 
  data.forEach(p=>{
-  const item=document.createElement("div");item.className="item";
+  const item=document.createElement("div");
+  item.className="item";
+
   const heading=document.createElement("strong");
   heading.textContent=(p.home_team||"Home")+" vs "+(p.away_team||"Away");
   item.appendChild(heading);
+
+  if(p.slip_id){
+   const slipLabel=document.createElement("p");
+   slipLabel.className="category-tag";
+   slipLabel.textContent="SLIP: "+(slipTitles[p.slip_id]||p.slip_id);
+   item.appendChild(slipLabel);
+  }else{
+   const oldLabel=document.createElement("p");
+   oldLabel.className="field-help";
+   oldLabel.textContent="Individual prediction (not part of a new slip)";
+   item.appendChild(oldLabel);
+  }
+
   const details=document.createElement("p");
-  details.textContent=(p.league||"")+" | "+(p.prediction||"")+" | Odds: "+(p.odds||"");
+  details.textContent=(p.league||"")+" | "+(p.prediction||"")+" | Match odds: "+(p.odds||"");
   item.appendChild(details);
-  const date=document.createElement("p");date.textContent="Kickoff: "+(p.kickoff||"Not available");item.appendChild(date);
+
+  const date=document.createElement("p");
+  date.textContent="Kickoff: "+(p.kickoff||"Not available");
+  item.appendChild(date);
 
   if(p.created_at){
    const posted=document.createElement("p");
    const postedDate=new Date(p.created_at);
-   posted.textContent="Posted: "+(Number.isNaN(postedDate.getTime())?"Date unavailable":
+   posted.textContent="Posted: "+
+    (Number.isNaN(postedDate.getTime())?"Date unavailable":
     postedDate.toLocaleString("en-GB",{timeZone:"Africa/Lagos"}))+" WAT";
    item.appendChild(posted);
   }
+
   if(p.market_category){
    const market=document.createElement("p");
-   market.textContent="Market: "+p.market_category+(p.market_type?" / "+p.market_type:"");
+   market.textContent="Market: "+p.market_category+
+    (p.market_type?" / "+p.market_type:"");
    item.appendChild(market);
   }
+
   if(p.fixture_status){
    const fixture=document.createElement("p");
    fixture.textContent="Fixture status: "+p.fixture_status+
-    (p.home_score!==null&&p.home_score!==undefined?" | Score: "+p.home_score+" - "+p.away_score:"");
+    (p.home_score!==null&&p.home_score!==undefined?
+     " | Score: "+p.home_score+" - "+p.away_score:"");
    item.appendChild(fixture);
   }
+
   const linkInfo=document.createElement("p");
-  linkInfo.textContent=p.api_fixture_id?"SportAPI fixture ID: "+p.api_fixture_id:"SportAPI fixture: Not linked";
+  linkInfo.textContent=p.api_fixture_id?
+   "SportAPI fixture ID: "+p.api_fixture_id:
+   "SportAPI fixture: Not linked";
   item.appendChild(linkInfo);
 
   const category=document.createElement("span");
-  category.className="category-tag";category.textContent=(p.visibility||"free").toUpperCase()+" ODDS";
+  category.className="category-tag";
+  category.textContent=(p.visibility||"free").toUpperCase()+" ODDS";
   item.appendChild(category);
 
   if(!p.api_fixture_id){
    const findButton=document.createElement("button");
-   findButton.className="secondary";findButton.textContent="FIND / LINK FIXTURE";
-   findButton.onclick=()=>manuallyFindFixture(p);item.appendChild(findButton);
-   const status=document.createElement("p");status.id="fixture-status-"+p.id;status.className="field-help";item.appendChild(status);
-   const choices=document.createElement("div");choices.id="fixture-choices-"+p.id;item.appendChild(choices);
+   findButton.className="secondary";
+   findButton.textContent="FIND / LINK FIXTURE";
+   findButton.onclick=()=>manuallyFindFixture(p);
+   item.appendChild(findButton);
+
+   const status=document.createElement("p");
+   status.id="fixture-status-"+p.id;
+   status.className="field-help";
+   item.appendChild(status);
+
+   const choices=document.createElement("div");
+   choices.id="fixture-choices-"+p.id;
+   item.appendChild(choices);
   }
 
   const resultInput=document.createElement("input");
-  resultInput.placeholder="Enter result";resultInput.value=p.result||"";item.appendChild(resultInput);
+  resultInput.placeholder="Enter result";
+  resultInput.value=p.result||"";
+  item.appendChild(resultInput);
+
   const status=document.createElement("select");
   ["pending","won","lost","void"].forEach(s=>{
    const option=document.createElement("option");
-   option.value=s;option.textContent=s.toUpperCase();
-   if(String(p.status||"pending").toLowerCase()===s)option.selected=true;
+   option.value=s;
+   option.textContent=s.toUpperCase();
+   if(String(p.status||"pending").toLowerCase()===s){
+    option.selected=true;
+   }
    status.appendChild(option);
   });
   item.appendChild(status);
+
   const updateButton=document.createElement("button");
   updateButton.textContent="UPDATE RESULT";
   updateButton.onclick=()=>updatePrediction(p.id,resultInput.value,status.value);
   item.appendChild(updateButton);
+
   const deleteButton=document.createElement("button");
-  deleteButton.textContent="DELETE";deleteButton.className="danger";
-  deleteButton.onclick=()=>deletePrediction(p.id);item.appendChild(deleteButton);
+  deleteButton.textContent="DELETE";
+  deleteButton.className="danger";
+  deleteButton.onclick=()=>deletePrediction(p.id);
+  item.appendChild(deleteButton);
+
   box.appendChild(item);
  });
 }
 
 /* UPDATE PREDICTION RESULT */
 async function updatePrediction(id,result,status){
- const{error}=await db.from("predictions").update({result:result,status:status}).eq("id",id);
- if(error){alert("Could not update: "+error.message);return;}
+ const{error}=await db.from("predictions")
+  .update({result:result,status:status})
+  .eq("id",id);
+
+ if(error){
+  alert("Could not update: "+error.message);
+  return;
+ }
+
  alert("Prediction updated successfully.");
  await loadPredictions();
 }
@@ -1017,8 +1281,14 @@ async function updatePrediction(id,result,status){
 /* MANUAL DELETE PREDICTION */
 async function deletePrediction(id){
  if(!confirm("Are you sure you want to delete this prediction?"))return;
+
  const{error}=await db.from("predictions").delete().eq("id",id);
- if(error){alert("Could not delete: "+error.message);return;}
+
+ if(error){
+  alert("Could not delete: "+error.message);
+  return;
+ }
+
  alert("Prediction deleted.");
  await loadPredictions();
 }
@@ -1026,37 +1296,59 @@ async function deletePrediction(id){
 /* MANUAL SPORTAPI FIXTURE SEARCH */
 async function manuallyFindFixture(prediction){
  const statusEl=document.getElementById("fixture-status-"+prediction.id);
+
  if(statusEl)statusEl.textContent="Searching SportAPI...";
+
  try{
   const fixtures=await findFixturesForPrediction(prediction);
+
   if(!fixtures.length){
-   if(statusEl)statusEl.textContent="No matching fixture found. Check the team names and kickoff date.";
+   if(statusEl){
+    statusEl.textContent="No matching fixture found. Check the team names and kickoff date.";
+   }
    return;
   }
+
   const choices=document.getElementById("fixture-choices-"+prediction.id);
   choices.replaceChildren();
+
   const heading=document.createElement("p");
   heading.textContent="Select the correct fixture. Do not choose unless the teams and date match.";
   choices.appendChild(heading);
+
   fixtures.forEach(f=>{
    const id=getFixtureId(f);
    const button=document.createElement("button");
-   button.className="fixture-choice";button.textContent=getFixtureLabel(f);
+   button.className="fixture-choice";
+   button.textContent=getFixtureLabel(f);
    button.disabled=id===null||id===undefined;
+
    button.onclick=async()=>{
-    button.disabled=true;button.textContent="LINKING...";
+    button.disabled=true;
+    button.textContent="LINKING...";
+
     try{
      await linkFixture(prediction.id,id);
      if(statusEl)statusEl.textContent="Fixture linked successfully.";
-     choices.replaceChildren();await loadPredictions();
+     choices.replaceChildren();
+     await loadPredictions();
     }catch(error){
-     button.disabled=false;button.textContent=getFixtureLabel(f);
-     if(statusEl)statusEl.textContent="Could not link: "+error.message;
+     button.disabled=false;
+     button.textContent=getFixtureLabel(f);
+     if(statusEl){
+      statusEl.textContent="Could not link: "+error.message;
+     }
     }
    };
+
    choices.appendChild(button);
   });
-  if(statusEl)statusEl.textContent=fixtures.length+" possible fixture(s) found. Choose the correct match below.";
+
+  if(statusEl){
+   statusEl.textContent=fixtures.length+
+    " possible fixture(s) found. Choose the correct match below.";
+  }
+
  }catch(error){
   if(statusEl)statusEl.textContent="Fixture search failed: "+error.message;
  }
@@ -1065,11 +1357,23 @@ async function manuallyFindFixture(prediction){
 /* PUBLISH ANNOUNCEMENT */
 async function publishAnnouncement(){
  if(!db||!currentUser)return;
+
  const input=document.getElementById("announcementMessage");
  const textValue=input.value.trim();
- if(!textValue){message("announcementMessageStatus","Please write an announcement first.");return;}
- const{error}=await db.from("member_announcements").insert({message:textValue,active:true});
- if(error){message("announcementMessageStatus","Could not publish announcement: "+error.message);return;}
+
+ if(!textValue){
+  message("announcementMessageStatus","Please write an announcement first.");
+  return;
+ }
+
+ const{error}=await db.from("member_announcements")
+  .insert({message:textValue,active:true});
+
+ if(error){
+  message("announcementMessageStatus","Could not publish announcement: "+error.message);
+  return;
+ }
+
  input.value="";
  message("announcementMessageStatus","Announcement published successfully. Members will see it when they log in.");
  await loadAnnouncements();
@@ -1078,25 +1382,51 @@ async function publishAnnouncement(){
 /* LOAD ANNOUNCEMENTS */
 async function loadAnnouncements(){
  const box=document.getElementById("announcementsList");
- const{data,error}=await db.from("member_announcements").select("*").order("created_at",{ascending:false});
- if(error){box.textContent="Could not load announcements: "+error.message;return;}
- if(!data||!data.length){box.textContent="No announcements have been published.";return;}
+
+ const{data,error}=await db.from("member_announcements")
+  .select("*").order("created_at",{ascending:false});
+
+ if(error){
+  box.textContent="Could not load announcements: "+error.message;
+  return;
+ }
+
+ if(!data||!data.length){
+  box.textContent="No announcements have been published.";
+  return;
+ }
+
  box.replaceChildren();
+
  data.forEach(a=>{
-  const item=document.createElement("div");item.className="item";
+  const item=document.createElement("div");
+  item.className="item";
+
   const heading=document.createElement("strong");
   heading.textContent=a.active?"ACTIVE ANNOUNCEMENT":"INACTIVE ANNOUNCEMENT";
-  heading.style.color=a.active?"#35e879":"#ffad42";item.appendChild(heading);
-  const content=document.createElement("p");content.textContent=a.message;item.appendChild(content);
-  const date=document.createElement("p");date.className="announcement-date";
+  heading.style.color=a.active?"#35e879":"#ffad42";
+  item.appendChild(heading);
+
+  const content=document.createElement("p");
+  content.textContent=a.message;
+  item.appendChild(content);
+
+  const date=document.createElement("p");
+  date.className="announcement-date";
   const created=a.created_at?new Date(a.created_at):null;
-  date.textContent=created&&!Number.isNaN(created.getTime())?"Published: "+created.toLocaleString():"Publication date unavailable";
+  date.textContent=created&&!Number.isNaN(created.getTime())?
+   "Published: "+created.toLocaleString():
+   "Publication date unavailable";
   item.appendChild(date);
+
   if(a.active){
    const removeButton=document.createElement("button");
-   removeButton.textContent="REMOVE ANNOUNCEMENT";removeButton.className="danger";
-   removeButton.onclick=()=>removeAnnouncement(a.id);item.appendChild(removeButton);
+   removeButton.textContent="REMOVE ANNOUNCEMENT";
+   removeButton.className="danger";
+   removeButton.onclick=()=>removeAnnouncement(a.id);
+   item.appendChild(removeButton);
   }
+
   box.appendChild(item);
  });
 }
@@ -1104,8 +1434,15 @@ async function loadAnnouncements(){
 /* REMOVE ANNOUNCEMENT */
 async function removeAnnouncement(id){
  if(!confirm("Remove this announcement? Members will no longer see it on future logins."))return;
- const{error}=await db.from("member_announcements").delete().eq("id",id);
- if(error){alert("Could not remove announcement: "+error.message);return;}
+
+ const{error}=await db.from("member_announcements")
+  .delete().eq("id",id);
+
+ if(error){
+  alert("Could not remove announcement: "+error.message);
+  return;
+ }
+
  alert("Announcement removed successfully.");
  await loadAnnouncements();
 }
@@ -1113,51 +1450,103 @@ async function removeAnnouncement(id){
 /* LOAD MEMBERS */
 async function loadMembers(){
  const box=document.getElementById("membersList");
+
  const{data,error}=await db.from("member_profiles")
-  .select("user_id,membership_tier,created_at").order("created_at",{ascending:false});
- if(error){box.textContent="Could not load members: "+error.message;return;}
- if(!data||!data.length){box.textContent="No members found.";return;}
+  .select("user_id,membership_tier,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  box.textContent="Could not load members: "+error.message;
+  return;
+ }
+
+ if(!data||!data.length){
+  box.textContent="No members found.";
+  return;
+ }
+
  box.replaceChildren();
+
  data.forEach(member=>{
-  const item=document.createElement("div");item.className="item";
-  const memberId=document.createElement("p");memberId.textContent="Member ID: "+member.user_id;item.appendChild(memberId);
+  const item=document.createElement("div");
+  item.className="item";
+
+  const memberId=document.createElement("p");
+  memberId.textContent="Member ID: "+member.user_id;
+  item.appendChild(memberId);
+
   const memberships=parseMemberships(member.membership_tier);
-  const tier=document.createElement("p");tier.className="member-tier";
-  tier.textContent="Current Membership: "+membershipText(member.membership_tier);item.appendChild(tier);
 
-  const vipRow=document.createElement("div");vipRow.className="membership-option";
+  const tier=document.createElement("p");
+  tier.className="member-tier";
+  tier.textContent="Current Membership: "+membershipText(member.membership_tier);
+  item.appendChild(tier);
+
+  const vipRow=document.createElement("div");
+  vipRow.className="membership-option";
+
   const vipCheckbox=document.createElement("input");
-  vipCheckbox.type="checkbox";vipCheckbox.checked=memberships.vip;vipCheckbox.id="vip-"+member.user_id;
-  const vipLabel=document.createElement("label");vipLabel.htmlFor=vipCheckbox.id;vipLabel.textContent="VIP MEMBERSHIP";
-  vipRow.append(vipCheckbox,vipLabel);item.appendChild(vipRow);
+  vipCheckbox.type="checkbox";
+  vipCheckbox.checked=memberships.vip;
+  vipCheckbox.id="vip-"+member.user_id;
 
-  const rolloverRow=document.createElement("div");rolloverRow.className="membership-option";
+  const vipLabel=document.createElement("label");
+  vipLabel.htmlFor=vipCheckbox.id;
+  vipLabel.textContent="VIP MEMBERSHIP";
+
+  vipRow.append(vipCheckbox,vipLabel);
+  item.appendChild(vipRow);
+
+  const rolloverRow=document.createElement("div");
+  rolloverRow.className="membership-option";
+
   const rolloverCheckbox=document.createElement("input");
-  rolloverCheckbox.type="checkbox";rolloverCheckbox.checked=memberships.rollover;rolloverCheckbox.id="rollover-"+member.user_id;
-  const rolloverLabel=document.createElement("label");rolloverLabel.htmlFor=rolloverCheckbox.id;rolloverLabel.textContent="ROLLOVER MEMBERSHIP";
-  rolloverRow.append(rolloverCheckbox,rolloverLabel);item.appendChild(rolloverRow);
+  rolloverCheckbox.type="checkbox";
+  rolloverCheckbox.checked=memberships.rollover;
+  rolloverCheckbox.id="rollover-"+member.user_id;
+
+  const rolloverLabel=document.createElement("label");
+  rolloverLabel.htmlFor=rolloverCheckbox.id;
+  rolloverLabel.textContent="ROLLOVER MEMBERSHIP";
+
+  rolloverRow.append(rolloverCheckbox,rolloverLabel);
+  item.appendChild(rolloverRow);
 
   const updateButton=document.createElement("button");
   updateButton.textContent="UPDATE MEMBERSHIP";
-  updateButton.onclick=()=>updateMember(member.user_id,vipCheckbox.checked,rolloverCheckbox.checked);
-  item.appendChild(updateButton);box.appendChild(item);
+  updateButton.onclick=()=>updateMember(
+   member.user_id,
+   vipCheckbox.checked,
+   rolloverCheckbox.checked
+  );
+
+  item.appendChild(updateButton);
+  box.appendChild(item);
  });
 }
 
 /* UPDATE MEMBERSHIP */
 async function updateMember(userId,vipActive,rolloverActive){
  let tier="free";
+
  if(vipActive&&rolloverActive)tier="vip,rollover";
  else if(vipActive)tier="vip";
  else if(rolloverActive)tier="rollover";
+
  const display=membershipText(tier);
+
  if(!confirm("Confirm changing this member's membership to "+display+"?"))return;
- const{error}=await db.from("member_profiles").update({membership_tier:tier}).eq("user_id",userId);
+
+ const{error}=await db.from("member_profiles")
+  .update({membership_tier:tier})
+  .eq("user_id",userId);
+
  if(error){
   alert("Could not update membership: "+error.message+
    "\n\nIf you selected both memberships, your database may need a small update to allow the combined value.");
   return;
  }
+
  alert("Membership successfully updated to "+display+".");
  await loadMembers();
 }
@@ -1165,20 +1554,32 @@ async function updateMember(userId,vipActive,rolloverActive){
 /* RESTORE EXISTING ADMIN SESSION */
 async function checkExistingSession(){
  if(!initializeSupabase())return;
+
  const{data,error}=await db.auth.getSession();
  if(error||!data.session)return;
+
  currentUser=data.session.user;
+
  const{data:admin,error:adminError}=await db.from("admins")
-  .select("user_id").eq("user_id",currentUser.id).maybeSingle();
+  .select("user_id")
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
  if(adminError||!admin){
-  await db.auth.signOut();currentUser=null;return;
+  await db.auth.signOut();
+  currentUser=null;
+  return;
  }
+
  document.getElementById("loginPanel").classList.add("hidden");
  document.getElementById("dashboard").classList.remove("hidden");
  await loadAll();
 }
 
+/* INITIALISE SLIP QUEUE AND ADMIN SESSION */
+renderSlipQueue();
 checkExistingSession();
+
 </script>
 </body>
 </html>
