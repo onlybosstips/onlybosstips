@@ -254,18 +254,67 @@ footer{text-align:center;color:#a8b6ac;font-size:9px;letter-spacing:.8px;padding
  <div class="section-title">SELECT A LEAGUE</div><div class="league-screen"><div class="league-grid" id="freeLeagueGrid"></div></div>
  <div class="section-title"><span id="freeSelectedLeague">ALL PREDICTIONS</span><small id="freePredictionCount">0 selections</small></div><div id="freePredictions"><div class="empty card">Loading predictions...</div></div>
 </section>
+ <div class="section-title"><span id="freeSelectedLeague">ALL PREDICTIONS</span><small id="freePredictionCount">0 selections</small></div><div id="freePredictions"><div class="empty card">Loading predictions...</div></div>
+
+<div class="section-title">FREE BOOKING SLIPS</div>
+<div id="freeBookingSlips" aria-live="polite">
+  <div class="booking-message">Loading booking slips...</div>
+</div>
+
+</section>
+
 
 <!-- VIP ODDS -->
 <section id="vip" class="screen">
  <div class="page-heading-row">
-  <div class="page-heading"><h1>VIP ODDS</h1><p>Premium members prediction center</p></div>
-  <button class="back-home" onclick="navigate('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-7h6v7"/></svg>HOME</button>
+  <div class="page-heading">
+   <h1>VIP ODDS</h1>
+   <p>Premium members prediction center</p>
+  </div>
+  <button class="back-home" onclick="navigate('home')">
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="m3 10 9-7 9 7"/>
+    <path d="M5 9v11h14V9M9 20v-7h6v7"/>
+   </svg>
+   HOME
+  </button>
  </div>
- <div class="card"><div class="match-head"><strong>MATCH CENTER</strong></div><div class="date-controls" data-date-controls><button type="button" data-date-step="-1" aria-label="Previous date">‹</button><span class="date-current" id="vipDateLabel">TODAY</span><button type="button" data-date-step="1" aria-label="Next date">›</button></div></div>
- <div id="vipGate" class="card gate"><div class="gate-icon">✦</div><h2>VIP MEMBERSHIP REQUIRED</h2><p>VIP odds are available to approved VIP members. Tap below to view VIP membership details.</p><button class="primary" onclick="showPlans('VIP')">VIEW MEMBERSHIP PLANS</button></div>
- <div id="vipMemberContent" class="hidden"><div class="section-title">SELECT A LEAGUE</div><div class="league-grid" id="vipLeagueGrid"></div><div class="section-title"><span id="vipSelectedLeague">ALL PREDICTIONS</span></div><div id="vipPredictions"></div></div>
-</section>
 
+ <div class="card">
+  <div class="match-head"><strong>MATCH CENTER</strong></div>
+  <div class="date-controls" data-date-controls>
+   <button type="button" data-date-step="-1" aria-label="Previous date">‹</button>
+   <span class="date-current" id="vipDateLabel">TODAY</span>
+   <button type="button" data-date-step="1" aria-label="Next date">›</button>
+  </div>
+ </div>
+
+ <div id="vipGate" class="card gate">
+  <div class="gate-icon">✦</div>
+  <h2>VIP MEMBERSHIP REQUIRED</h2>
+  <p>VIP odds are available to approved VIP members. Tap below to view VIP membership details.</p>
+  <button class="primary" onclick="showPlans('VIP')">VIEW MEMBERSHIP PLANS</button>
+ </div>
+
+ <div id="vipMemberContent" class="hidden">
+
+  <div class="section-title">SELECT A LEAGUE</div>
+  <div class="league-grid" id="vipLeagueGrid"></div>
+
+  <div class="section-title">
+   <span id="vipSelectedLeague">ALL PREDICTIONS</span>
+  </div>
+
+  <div id="vipPredictions"></div>
+
+  <div class="section-title">VIP BOOKING SLIPS</div>
+  <div id="vipBookingSlips" aria-live="polite">
+   <div class="booking-message">Loading booking slips...</div>
+  </div>
+
+ </div>
+</section>
+ 
 <!-- ROLLOVER -->
 <section id="rollover" class="screen">
  <div class="page-heading-row">
@@ -277,15 +326,37 @@ footer{text-align:center;color:#a8b6ac;font-size:9px;letter-spacing:.8px;padding
  <div id="rollMemberContent" class="hidden"><div class="section-title">SELECT A LEAGUE</div><div class="league-grid" id="rolloverLeagueGrid"></div><div class="section-title"><span id="rollSelectedLeague">ALL PREDICTIONS</span></div><div id="rolloverPredictions"></div></div>
 </section>
 
-<!-- NEVER MISS — EXISTING PAGE CONNECTED TO PUBLISHED BOOKING GROUPS -->
+
+
+<!-- NEVER MISS — TEMPORARILY INACTIVE -->
 <section id="never" class="screen">
  <div class="page-heading-row">
-  <div class="page-heading"><h1>NEVER MISS</h1><p>Booking codes from your betting platforms</p></div>
-  <button class="back-home" onclick="navigate('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-7h6v7"/></svg>HOME</button>
+  <div class="page-heading">
+   <h1>NEVER MISS</h1>
+   <p>Booking codes from your betting platforms</p>
+  </div>
+
+  <button class="back-home" onclick="navigate('home')">
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="m3 10 9-7 9 7"/>
+    <path d="M5 9v11h14V9M9 20v-7h6v7"/>
+   </svg>
+   HOME
+  </button>
  </div>
- <button class="secondary booking-refresh" id="refreshBookingGroups" type="button">REFRESH BOOKING CODES</button>
- <div id="bookingCodes" aria-live="polite"><div class="booking-message">Loading published booking groups...</div></div>
- <div class="notice"><span class="notice-title">PLATFORM INFORMATION</span>Only booking codes published by onlybosstips are displayed here. Always check your selections and total odds on your chosen betting platform before placing a bet.</div>
+
+ <div class="card">
+  <div class="booking-message">
+   NEVER MISS is currently inactive.
+  </div>
+ </div>
+
+ <div class="notice">
+  <span class="notice-title">PLATFORM INFORMATION</span>
+  Booking codes will be made available here when this section is reactivated.
+  Always check your selections and total odds on your chosen betting platform
+  before placing a bet.
+ </div>
 </section>
 
 <!-- VIP PAYMENT -->
@@ -2403,6 +2474,7 @@ async function startApp(){
    currentUser=data.session.user;
 
    await loadMemberData(currentUser);
+await loadAndRenderBookingSlips();
 
    if(authMode==="recovery"){
     showRecoveryForm();
@@ -2434,10 +2506,11 @@ async function startApp(){
    }
 
    if(event==="SIGNED_IN"&&session?.user){
-    currentUser=session.user;
-    await loadMemberData(session.user);
-    showWelcome();
-   }
+ currentUser=session.user;
+ await loadMemberData(session.user);
+ await loadAndRenderBookingSlips();
+ showWelcome();
+}
 
   });
 
@@ -2450,6 +2523,266 @@ async function startApp(){
   setAuthMessage(error.message||"Unable to connect to the member service. Please refresh.");
 
  }
+
+}
+ let bookingRequestNumber = 0;
+ /* NEW BOOKING SLIP SYSTEM */
+
+async function loadAndRenderBookingSlips(){
+
+ const freeContainer=document.getElementById("freeBookingSlips");
+ const vipContainer=document.getElementById("vipBookingSlips");
+ const rolloverContainer=document.getElementById("rolloverBookingSlips");
+
+ const containers={
+  free:freeContainer,
+  vip:vipContainer,
+  rollover:rolloverContainer
+ };
+
+ Object.values(containers).forEach(container=>{
+  if(container){
+   container.innerHTML='<div class="booking-message">Loading booking slips...</div>';
+  }
+ });
+
+ const visibleCategories=["free"];
+
+ if(memberAccess?.vip===true){
+  visibleCategories.push("vip");
+ }
+
+ if(memberAccess?.rollover===true){
+  visibleCategories.push("rollover");
+ }
+
+ const requestNumber=++bookingRequestNumber;
+
+ try{
+
+  const {data,error}=await supabaseClient
+   .from("prediction_slips")
+   .select("id,title,visibility,total_odds,sportybet_code,bet9ja_code,msport_code,created_at")
+   .in("visibility",visibleCategories)
+   .order("created_at",{ascending:false});
+
+  if(requestNumber!==bookingRequestNumber)return;
+
+  if(error)throw error;
+
+  const records=data||[];
+
+  ["free","vip","rollover"].forEach(category=>{
+
+   const container=containers[category];
+
+   if(!container)return;
+
+   const categoryRecords=records.filter(record=>
+    String(record.visibility||"").toLowerCase()===category
+   );
+
+   renderNewBookingSlips(container,categoryRecords,category);
+
+  });
+
+ }catch(error){
+
+  console.error("Booking slips loading error:",error);
+
+  Object.values(containers).forEach(container=>{
+   if(container){
+    container.innerHTML=
+     '<div class="booking-message">Unable to load booking slips. Please refresh the page.</div>';
+   }
+  });
+
+ }
+
+}
+
+
+function renderNewBookingSlips(container,records,category){
+
+ container.innerHTML="";
+
+ if(!records.length){
+
+  const empty=document.createElement("div");
+  empty.className="booking-message";
+  empty.textContent="No "+category.toUpperCase()+" booking slips available yet.";
+
+  container.appendChild(empty);
+  return;
+
+ }
+
+ records.forEach(record=>{
+
+  const card=document.createElement("div");
+  card.className="card booking-slip-card";
+  card.style.marginBottom="16px";
+  card.style.padding="16px";
+
+  const heading=document.createElement("div");
+  heading.style.display="flex";
+  heading.style.justifyContent="space-between";
+  heading.style.alignItems="flex-start";
+  heading.style.gap="12px";
+  heading.style.flexWrap="wrap";
+
+  const title=document.createElement("strong");
+  title.textContent=record.title||"BOOKING SLIP";
+  title.style.fontSize="15px";
+
+  const odds=document.createElement("strong");
+  odds.textContent=record.total_odds!==null&&record.total_odds!==undefined
+   ?"TOTAL ODDS: "+record.total_odds
+   :"TOTAL ODDS: —";
+  odds.style.color="#20c878";
+
+  heading.appendChild(title);
+  heading.appendChild(odds);
+  card.appendChild(heading);
+
+  const date=document.createElement("div");
+  date.style.fontSize="12px";
+  date.style.opacity="0.7";
+  date.style.marginTop="8px";
+
+  if(record.created_at){
+
+   const publishedDate=new Date(record.created_at);
+
+   date.textContent="Published: "+publishedDate.toLocaleString("en-NG",{
+    timeZone:"Africa/Lagos",
+    day:"2-digit",
+    month:"short",
+    year:"numeric",
+    hour:"2-digit",
+    minute:"2-digit",
+    hour12:true
+   });
+
+  }else{
+
+   date.textContent="Publication date unavailable";
+
+  }
+
+  card.appendChild(date);
+
+  const platforms=[
+   {name:"SportyBet",code:record.sportybet_code},
+   {name:"Bet9ja",code:record.bet9ja_code},
+   {name:"M-Sport",code:record.msport_code}
+  ];
+
+  let availablePlatforms=0;
+
+  platforms.forEach(platform=>{
+
+   const code=String(platform.code||"").trim();
+
+   if(!code)return;
+
+   availablePlatforms++;
+
+   const row=document.createElement("div");
+   row.className="booking-platform";
+   row.style.display="flex";
+   row.style.justifyContent="space-between";
+   row.style.alignItems="center";
+   row.style.gap="10px";
+   row.style.flexWrap="wrap";
+   row.style.padding="12px 0";
+   row.style.marginTop="8px";
+   row.style.borderTop="1px solid rgba(128,128,128,.2)";
+
+   const information=document.createElement("div");
+
+   const platformName=document.createElement("strong");
+   platformName.textContent=platform.name;
+   platformName.style.display="block";
+
+   const platformCode=document.createElement("span");
+   platformCode.textContent=code;
+   platformCode.style.display="block";
+   platformCode.style.fontSize="13px";
+   platformCode.style.marginTop="5px";
+   platformCode.style.overflowWrap="anywhere";
+
+   information.appendChild(platformName);
+   information.appendChild(platformCode);
+
+   const copyButton=document.createElement("button");
+   copyButton.type="button";
+   copyButton.className="secondary booking-copy";
+   copyButton.textContent="COPY CODE";
+
+   copyButton.addEventListener("click",async()=>{
+
+    try{
+
+     if(navigator.clipboard&&window.isSecureContext){
+
+      await navigator.clipboard.writeText(code);
+
+     }else{
+
+      const temporaryInput=document.createElement("textarea");
+      temporaryInput.value=code;
+      temporaryInput.style.position="fixed";
+      temporaryInput.style.opacity="0";
+      document.body.appendChild(temporaryInput);
+      temporaryInput.select();
+
+      const copied=document.execCommand("copy");
+
+      temporaryInput.remove();
+
+      if(!copied)throw new Error("Copy failed");
+
+     }
+
+     copyButton.textContent="COPIED!";
+     setTimeout(()=>{
+      copyButton.textContent="COPY CODE";
+     },1800);
+
+    }catch(copyError){
+
+     console.error("Booking code copy error:",copyError);
+     copyButton.textContent="COPY FAILED";
+
+     setTimeout(()=>{
+      copyButton.textContent="COPY CODE";
+     },1800);
+
+    }
+
+   });
+
+   row.appendChild(information);
+   row.appendChild(copyButton);
+   card.appendChild(row);
+
+  });
+
+  if(availablePlatforms===0){
+
+   const noCodes=document.createElement("div");
+   noCodes.className="booking-message";
+   noCodes.textContent="No betting platform codes have been added to this slip yet.";
+   noCodes.style.marginTop="12px";
+
+   card.appendChild(noCodes);
+
+  }
+
+  container.appendChild(card);
+
+ });
 
 }
 
